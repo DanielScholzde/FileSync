@@ -24,7 +24,7 @@ fun checkAndFix(
     val failures = mutableListOf<Triple<String, (() -> Unit)?, (() -> Unit)?>>()
 
     fun Collection<FileEntity>.ifNotEmptyCreateConflicts(rootDir: File, detailMsg: String) {
-        forEach {
+        this.forEach {
             failures += Triple("$rootDir${it.pathAndName(folders)} $detailMsg", null, null)
         }
     }
@@ -36,7 +36,7 @@ fun checkAndFix(
         resolveConflict: ((File, File) -> Unit)? = null,
         diffExtractor: (FileEntity) -> String
     ) {
-        forEach { res ->
+        this.forEach { res ->
             failures += Triple(
                 "$leftDir${res.left.pathAndName(folders)} != $rightDir${res.right.pathAndName(folders)}: $detailMsg: ${diffExtractor(res.left)} != ${diffExtractor(res.right)}",
                 resolveConflict?.let { { resolveConflict(File(leftDir, res.left.pathAndName(folders)), File(rightDir, res.right.pathAndName(folders))) } },
@@ -167,7 +167,7 @@ fun checkAndFix(
         currentFilesTarget: Set<FileEntity>,
         targetEnvName: String,
     ) {
-        equalsForFileBy(pathAndName, folders, caseSensitive) {
+        equalsForFileBy(mode = pathAndName, folders, caseSensitive) {
             (sourceChanges.added intersect currentFilesTarget)
                 .filter(HASH_NEQ or MODIFIED_NEQ)
                 .partition(HASH_NEQ)

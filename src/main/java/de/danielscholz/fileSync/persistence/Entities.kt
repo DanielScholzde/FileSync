@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalSerializationApi::class)
+
 package de.danielscholz.fileSync.persistence
 
 import androidx.compose.runtime.Immutable
@@ -184,7 +186,6 @@ data class DeletedFilesEntity(
 )
 
 
-@OptIn(ExperimentalSerializationApi::class)
 fun readIndexedFiles(file: File): IndexedFilesEntity? {
     if (file.isFile()) {
         BufferedInputStream(FileInputStream(file)).use {
@@ -194,7 +195,6 @@ fun readIndexedFiles(file: File): IndexedFilesEntity? {
     return null
 }
 
-@OptIn(ExperimentalSerializationApi::class)
 fun saveIndexedFiles(file: File, syncResult: IndexedFilesEntity) {
     BufferedOutputStream(FileOutputStream(file)).use {
         Json.encodeToStream(syncResult, it)
@@ -202,7 +202,6 @@ fun saveIndexedFiles(file: File, syncResult: IndexedFilesEntity) {
 }
 
 
-@OptIn(ExperimentalSerializationApi::class)
 fun readSyncResult(file: File): SyncResultEntity? {
     if (file.isFile()) {
         BufferedInputStream(FileInputStream(file)).use {
@@ -212,7 +211,6 @@ fun readSyncResult(file: File): SyncResultEntity? {
     return null
 }
 
-@OptIn(ExperimentalSerializationApi::class)
 fun saveSyncResult(file: File, syncResult: SyncResultEntity) {
     BufferedOutputStream(FileOutputStream(file)).use {
         Json.encodeToStream(syncResult, it)
@@ -220,7 +218,6 @@ fun saveSyncResult(file: File, syncResult: SyncResultEntity) {
 }
 
 
-@OptIn(ExperimentalSerializationApi::class)
 fun readDeletedFiles(file: File): DeletedFilesEntity? {
     if (file.isFile()) {
         BufferedInputStream(FileInputStream(file)).use {
@@ -230,7 +227,6 @@ fun readDeletedFiles(file: File): DeletedFilesEntity? {
     return null
 }
 
-@OptIn(ExperimentalSerializationApi::class)
 fun saveDeletedFiles(file: File, deletedFiles: DeletedFilesEntity) {
     BufferedOutputStream(FileOutputStream(file)).use {
         Json.encodeToStream(deletedFiles, it)

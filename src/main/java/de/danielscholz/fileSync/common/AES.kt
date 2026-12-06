@@ -33,13 +33,11 @@ typealias SaltHexStr = String
 
 private val keyCache = mutableMapOf<Pair<SaltHexStr, String>, SecretKey>()
 
-@OptIn(ExperimentalStdlibApi::class)
 private fun deriveSecretKeyFromPasswordCached(salt: ByteArray, password: String) =
     keyCache.computeIfAbsent(salt.toHexString(kotlin.text.HexFormat.UpperCase) to password) {
         deriveSecretKeyFromPassword(salt, password)
     }
 
-@OptIn(ExperimentalStdlibApi::class)
 private fun getCachedSaltOrNull() =
     keyCache.keys.firstOrNull()?.first?.hexToByteArray(kotlin.text.HexFormat.UpperCase)
 

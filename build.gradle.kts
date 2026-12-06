@@ -31,8 +31,8 @@ dependencies {
     implementation(compose.desktop.currentOs)
     implementation(kotlin("reflect")) // only used by KArgParser
     //implementation("de.danielscholz:KArgParser:0.1-SNAPSHOT") // currently, a manual separate download and local maven install is necessary
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.8.0")
 //    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
     implementation("com.google.guava:guava:33.2.0-jre") {
         exclude(group = "com.google.code.findbugs", module = "jsr305")
