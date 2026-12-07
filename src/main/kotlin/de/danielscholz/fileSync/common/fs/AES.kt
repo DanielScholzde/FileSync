@@ -16,7 +16,7 @@ import kotlin.time.measureTimedValue
 
 
 private fun deriveSecretKeyFromPassword(salt: ByteArray, password: String): SecretKey {
-    val (aesSecretKey, duration) = measureTimedValue {
+    val [aesSecretKey, duration] = measureTimedValue {
         val secretKeyFactory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
         val keySpec = PBEKeySpec(password.toCharArray(), salt, 1_000_000, 256)
         val secretKey = secretKeyFactory.generateSecret(keySpec)

@@ -172,7 +172,7 @@ fun frame(exitApplication: () -> Unit) {
 
                     Text("Conflicts:", fontSize = fontSize, fontWeight = Bold)
                     UI.conflicts.forEach { conflict ->
-                        val (msg, resolveConflictSource, resolveConflictTarget) = conflict
+                        val [msg, resolveConflictSource, resolveConflictTarget] = conflict
 
                         Text(msg, Modifier.padding(all = 5.dp), fontSize = fontSize, color = Color.Red)
 

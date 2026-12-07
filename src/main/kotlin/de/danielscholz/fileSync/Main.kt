@@ -3,10 +3,7 @@ package de.danielscholz.fileSync
 import de.danielscholz.fileSync.actions.sync.SyncFiles
 import de.danielscholz.fileSync.actions.sync.createPathMatcher
 import de.danielscholz.fileSync.actions.sync.getFilter
-import de.danielscholz.fileSync.common.Global
-import de.danielscholz.fileSync.common.isTest
-import de.danielscholz.fileSync.common.registerLowMemoryListener
-import de.danielscholz.fileSync.common.registerShutdownCallback
+import de.danielscholz.fileSync.common.*
 import de.danielscholz.kargparser.ArgParseException
 import de.danielscholz.kargparser.ArgParser
 import de.danielscholz.kargparser.ArgParserBuilder
@@ -26,7 +23,7 @@ fun main(args: Array<String>) {
 
             parser.parseArgs(args)
 
-        } catch (e: de.danielscholz.fileSync.common.CancelException) {
+        } catch (e: CancelException) {
             println("execution canceled")
             if (isTest()) throw e // throw exception only in test case
         } catch (e: ArgParseException) {
@@ -131,7 +128,7 @@ private fun createParser() =
 }
 
 
-private fun demandedHelp(args: Array<String>, parser: ArgParser<de.danielscholz.fileSync.GlobalParams>): Boolean {
+private fun demandedHelp(args: Array<String>, parser: ArgParser<GlobalParams>): Boolean {
     // offer some more options for showing help and to get help for a specific command
     val helpArguments = setOf("/?", "--?", "?", "--help", "help")
     val foundIdx = args.indexOfFirst { it in helpArguments }

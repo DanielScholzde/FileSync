@@ -37,7 +37,7 @@ class CheckAndFix(
         }
             .filter(HASH_EQ)
             .forEach { pair ->
-                val (sourceTo, targetTo) = pair
+                val [sourceTo, targetTo] = pair
                 if (sourceTo.modified == targetTo.modified) {
                     // here: sourceTo must be identical to targetTo!
                     syncResultFiles -= sourceTo // remove old instance (optional)
@@ -97,7 +97,7 @@ class CheckAndFix(
         equalsForFileBy(pathAndName, folders, caseSensitive) {
             sourceChanges.deleted intersect targetChanges.deleted
         }
-            .forEach { (source, target) ->
+            .forEach { [source, target] ->
                 syncResultFiles.removeWithCheck(source)
                 sourceChanges.deleted.removeWithCheck(source)
                 targetChanges.deleted.removeWithCheck(target)
@@ -107,7 +107,7 @@ class CheckAndFix(
         equalsForFileChangeToBy(pathAndName, folders, caseSensitive) { // only considers 'to' values
             sourceChanges.movedOrRenamed intersect targetChanges.movedOrRenamed
         }
-            .forEach { (sourceChange, targetChange) ->
+            .forEach { [sourceChange, targetChange] ->
                 equalsForFileBy(MatchMode.PATH + MatchMode.FILENAME + MatchMode.HASH + MatchMode.MODIFIED, folders, caseSensitive) {
                     if (sourceChange.from eq targetChange.from &&
                         sourceChange.to eq targetChange.to
@@ -191,7 +191,7 @@ class CheckAndFix(
             (sourceChanges.added intersect currentFilesTarget)
                 .filter(HASH_NEQ or MODIFIED_NEQ)
                 .partition(HASH_NEQ)
-                .also { (hashNEQ, modifiedNEQ) ->
+                .also { [hashNEQ, modifiedNEQ] ->
                     hashNEQ.ifNotEmptyCreateConflicts(
                         sourceDir, targetDir, "already exists within $targetEnvName dir (and has different content and/or modification date)",
                         { conflictWinningFile, otherFile ->
