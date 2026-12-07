@@ -111,8 +111,10 @@ class SyncFiles(
         guardWithLockFile(File(syncFilesParams.lockfileSourceDir ?: source.dir, lockfileName)) {
             guardWithLockFile(File(syncFilesParams.lockfileTargetDir ?: target.dir, lockfileName)) {
 
-                thread {
-                    startUiBlocking()
+                if (!isTest()) { // no status window within unit tests
+                    thread {
+                        startUiBlocking()
+                    }
                 }
 
                 try {

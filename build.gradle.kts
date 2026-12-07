@@ -43,13 +43,13 @@ dependencies {
         exclude(group = "com.google.guava", module = "listenablefuture")
     }
 
-//   testImplementation("org.jetbrains.kotlin:kotlin-test-junit5:$kotlinVersion")
+    testImplementation(kotlin("test-junit5"))
 //   testImplementation("org.hamcrest:hamcrest:2.2")
 }
 
-//tasks.test {
-//    useJUnitPlatform()
-//}
+tasks.test {
+    useJUnitPlatform()
+}
 
 kotlin {
     jvmToolchain(21)

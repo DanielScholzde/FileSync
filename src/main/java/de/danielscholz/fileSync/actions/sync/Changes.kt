@@ -35,14 +35,16 @@ class MutableChanges(
 ) : Changes {
     init {
         // all sets/collections must be disjoint (except folderRenamed):
-        val allAsSet: Set<FileEntity> = added +
-                deleted +
-                contentChanged.to() +
-                movedAndContentChanged.from() +
-                movedAndContentChanged.to() +
-                movedOrRenamed.from() +
-                movedOrRenamed.to() +
-                modifiedChanged.to()
+        val allAsSet: Set<FileEntity> = buildSet {
+            addAll(added)
+            addAll(deleted)
+            addAll(contentChanged.to())
+            addAll(movedAndContentChanged.from())
+            addAll(movedAndContentChanged.to())
+            addAll(movedOrRenamed.from())
+            addAll(movedOrRenamed.to())
+            addAll(modifiedChanged.to())
+        }
         val added = added.size +
                 deleted.size +
                 contentChanged.size +
