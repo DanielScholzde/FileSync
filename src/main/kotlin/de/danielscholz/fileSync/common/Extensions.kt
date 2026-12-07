@@ -16,7 +16,7 @@ fun String.ensurePrefix(prefix: String): String {
 
 fun String.getFileExtension(): String? {
     val ext = substringAfterLast('.', "")
-    return if (ext.isNotBlank()) ext else null
+    return ext.ifBlank { null }
 }
 
 fun ByteArray.toBase64(): String = Base64.getEncoder().encodeToString(this)

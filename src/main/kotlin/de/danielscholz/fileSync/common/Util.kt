@@ -36,7 +36,7 @@ fun guardWithLockFile(lockfile: File, block: () -> Unit) {
         }
 
         lockfile.delete()
-    } catch (e: FileAlreadyExistsException) {
+    } catch (_: FileAlreadyExistsException) {
         println("Sync can not be started, because there is already an ongoing sync process. If not, you should delete the file $lockfile")
     } catch (e: IOException) {
         println("Lockfile could not be created: ${e.message}")

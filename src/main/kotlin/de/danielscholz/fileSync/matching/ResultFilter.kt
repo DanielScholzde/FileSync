@@ -8,7 +8,7 @@ import de.danielscholz.fileSync.persistence.FileEntity
 typealias ResultFilter = (IntersectResult<FileEntity>) -> Boolean
 
 
-val HASH_EQ: ResultFilter = { (file1, file2) ->
+val HASH_EQ: ResultFilter = { [file1, file2] ->
     file1.size == file2.size && file1.hash == file2.hash
 }
 
@@ -16,7 +16,7 @@ val HASH_NEQ: ResultFilter = { intersectResult ->
     !HASH_EQ(intersectResult)
 }
 
-val MODIFIED_NEQ: ResultFilter = { (file1, file2) ->
+val MODIFIED_NEQ: ResultFilter = { [file1, file2] ->
     file1.modified != file2.modified
 }
 
