@@ -6,14 +6,20 @@ import java.lang.management.MemoryType
 import javax.management.Notification
 import javax.management.NotificationEmitter
 import javax.management.NotificationListener
-import kotlin.math.floor
+import javax.management.openmbean.CompositeData
 
 
-class LowMemoryListener(private val max: Long, private val threshold: Long) : NotificationListener {
+class LowMemoryListener : NotificationListener {
 
     override fun handleNotification(notification: Notification, handback: Any?) {
-        if (notification.type == MemoryNotificationInfo.MEMORY_THRESHOLD_EXCEEDED) {
-            println("ERROR: Memory usage threshold reached: " + threshold.formatAsFileSize() + " of " + max.formatAsFileSize())
+        if (notification.type == MemoryNotificationInfo.MEMORY_THRESHOLD_EXCEEDED ||
+            notification.type == MemoryNotificationInfo.MEMORY_COLLECTION_THRESHOLD_EXCEEDED
+        ) {
+            val info = MemoryNotificationInfo.from(notification.userData as CompositeData)
+            println(
+                "ERROR: Memory usage threshold reached in pool '${info.poolName}': " +
+                        "${info.usage.used.formatAsFileSize()} of ${info.usage.max.formatAsFileSize()}"
+            )
             println("shutting down..")
             Global.cancel = true
         }
@@ -22,24 +28,33 @@ class LowMemoryListener(private val max: Long, private val threshold: Long) : No
 
 private var registered = false
 
-fun registerLowMemoryListener() {
+/**
+ * Registers a listener that sets [Global.cancel] when a heap memory pool exceeds [thresholdFactor] of its maximum size.
+ * Uses the collection usage threshold (live data after GC) as well as the usage threshold (current usage) where supported.
+ */
+fun registerLowMemoryListener(thresholdFactor: Double = 0.9) {
     if (registered) return
 
-    // heuristic to find the tenured pool (largest heap) as seen on http://www.javaspecialists.eu/archive/Issue092.html
-    val tenuredGenPool = ManagementFactory.getMemoryPoolMXBeans().firstOrNull {
-        it.type == MemoryType.HEAP && it.isUsageThresholdSupported
+    val pools = ManagementFactory.getMemoryPoolMXBeans()
+        .filter { it.type == MemoryType.HEAP && it.usage.max > 0 } // max may be -1 (undefined)
+
+    var anyThresholdSet = false
+    for (pool in pools) {
+        val threshold = (pool.usage.max * thresholdFactor).toLong()
+        if (pool.isCollectionUsageThresholdSupported) {
+            pool.collectionUsageThreshold = threshold
+            anyThresholdSet = true
+        }
+        if (pool.isUsageThresholdSupported) {
+            pool.usageThreshold = threshold
+            anyThresholdSet = true
+        }
     }
 
-    if (tenuredGenPool != null) {
-        val max = tenuredGenPool.usage.max
-        val threshold = floor(max * 0.9).toLong() // we do something when we reached 90% of memory usage
-        tenuredGenPool.usageThreshold = threshold
-
-        val notificationEmitter = ManagementFactory.getMemoryMXBean() as NotificationEmitter
-        notificationEmitter.addNotificationListener(LowMemoryListener(max, threshold), null, null)
+    if (anyThresholdSet) {
+        (ManagementFactory.getMemoryMXBean() as NotificationEmitter)
+            .addNotificationListener(LowMemoryListener(), null, null)
         registered = true
-
-        //println("LowMemoryListener successfully registered. Max available Memory: ${max.formatAsFileSize()}, Threshold: ${threshold.formatAsFileSize()}")
     } else {
         println("ERROR: Low memory listener could NOT be registered!")
     }
